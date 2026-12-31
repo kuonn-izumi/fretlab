@@ -1,0 +1,18 @@
+{
+  "name": "FRET//LAB 电吉他指板训练器",
+  "short_name": "FRET//LAB",
+  "description": "离线可用的电吉他指板记忆与听音辨位训练网页应用",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
