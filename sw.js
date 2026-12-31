@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fretlab-v9';
+const CACHE_NAME = 'fretlab-v16';
 const SF_CACHE_NAME = 'fretlab-soundfonts-v1';
 const ASSETS = [
   './',
@@ -14,6 +14,9 @@ const ASSETS = [
   './js/learn.js',
   './js/quiz.js',
   './js/chords.js',
+  './js/playalong.js',
+  './js/bass.js',
+  './js/ukulele.js',
   './js/piano.js',
   './js/staff.js',
   './js/ear.js',

@@ -21,14 +21,13 @@
     </div>
 
     <nav class="nav-tabs" aria-label="主导航">
-      <button class="nav-tab active" data-tab="learn">图解教学</button>
-      <button class="nav-tab" data-tab="quiz">随机测验</button>
-      <button class="nav-tab" data-tab="chords">吉他和弦</button>
+      <button class="nav-tab active" data-tab="guitar">吉他</button>
+      <button class="nav-tab" data-tab="bass">贝斯</button>
+      <button class="nav-tab" data-tab="ukulele">尤克里里</button>
       <button class="nav-tab" data-tab="piano">钢琴键盘</button>
       <button class="nav-tab" data-tab="staff">五线谱</button>
       <button class="nav-tab" data-tab="ear">视唱练耳</button>
-      <button class="nav-tab" data-tab="explore">自由探索</button>
-      <button class="nav-tab" data-tab="stats">掌握热力图</button>
+      <button class="nav-tab" data-tab="playalong">跟谱练习</button>
       <button class="nav-tab" data-tab="tools">工具箱</button>
     </nav>
 
@@ -43,10 +42,10 @@
       <button class="btn-icon" id="btn-accidental" title="切换升号/降号"># 升号</button>
       <select id="fret-count-select" aria-label="指板品数" title="切换指板品数">
         <option value="12">12品</option>
-        <option value="18">18品 (木吉他)</option>
-        <option value="20">20品 (木吉他)</option>
-        <option value="22" selected>22品 (电吉他)</option>
-        <option value="24">24品 (电吉他)</option>
+        <option value="18">18品</option>
+        <option value="20">20品</option>
+        <option value="22" selected>22品</option>
+        <option value="24">24品</option>
       </select>
       <select id="tone-select" aria-label="选择音色" title="切换音色"></select>
       <select id="lang-select" aria-label="语言 / Language" title="切换语言 / Language"></select>
@@ -59,14 +58,26 @@
   </header>
 
   <main class="container">
-    <section id="view-learn" class="view-panel active"></section>
-    <section id="view-quiz" class="view-panel"></section>
-    <section id="view-chords" class="view-panel"></section>
+    <section id="view-guitar" class="view-panel active">
+      <div class="subnav-bar" aria-label="吉他功能">
+        <button class="subnav-btn active" data-gsub="learn">图解教学</button>
+        <button class="subnav-btn" data-gsub="quiz">随机测验</button>
+        <button class="subnav-btn" data-gsub="chords">吉他和弦</button>
+        <button class="subnav-btn" data-gsub="explore">自由探索</button>
+        <button class="subnav-btn" data-gsub="stats">掌握热力图</button>
+      </div>
+      <div id="view-learn" class="sub-panel active"></div>
+      <div id="view-quiz" class="sub-panel"></div>
+      <div id="view-chords" class="sub-panel"></div>
+      <div id="view-explore" class="sub-panel"></div>
+      <div id="view-stats" class="sub-panel"></div>
+    </section>
+    <section id="view-bass" class="view-panel"></section>
+    <section id="view-ukulele" class="view-panel"></section>
     <section id="view-piano" class="view-panel"></section>
     <section id="view-staff" class="view-panel"></section>
     <section id="view-ear" class="view-panel"></section>
-    <section id="view-explore" class="view-panel"></section>
-    <section id="view-stats" class="view-panel"></section>
+    <section id="view-playalong" class="view-panel"></section>
     <section id="view-tools" class="view-panel"></section>
   </main>
 

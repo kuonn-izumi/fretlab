@@ -7,12 +7,14 @@ export const TONE_PRESETS = [
   { id: 'jazz',                       label: '爵士暖音 (合成)' },
   { id: 'overdrive',                  label: '过载电吉他 (合成)' },
   { id: 'acoustic',                   label: '原声木吉他 (合成)' },
+  { id: 'ukulele',                    label: '尤克里里 (合成)' },
   { id: 'piano',                      label: '标准钢琴 (合成)' },
   { id: 'synth',                      label: '纯净听音 (合成)' },
   { id: 'sf_electric_guitar_clean',   label: '★ 清音电吉他 (真琴采样)', sf: 'electric_guitar_clean' },
   { id: 'sf_electric_guitar_jazz',    label: '★ 爵士电吉他 (真琴采样)', sf: 'electric_guitar_jazz' },
   { id: 'sf_overdriven_guitar',       label: '★ 过载电吉他 (真琴采样)', sf: 'overdriven_guitar' },
   { id: 'sf_acoustic_guitar_steel',   label: '★ 钢弦木吉他 (真琴采样)', sf: 'acoustic_guitar_steel' },
+  { id: 'sf_acoustic_guitar_nylon',   label: '★ 尼龙弦木吉他 (真琴采样)', sf: 'acoustic_guitar_nylon' },
   { id: 'sf_acoustic_grand_piano',    label: '★ 真实大钢琴 (真琴采样)', sf: 'acoustic_grand_piano' },
   { id: 'sf_electric_bass_finger',    label: '★ 指弹电贝斯 (真琴采样)', sf: 'electric_bass_finger' },
 ];
@@ -238,6 +240,7 @@ class GuitarAudioEngine {
       jazz:      { baseDecay: 0.9970, brightness: 0.42, pluckSmooth: 0.52, pluckPos: 0.42, pluckGain: 1.05 },
       overdrive: { baseDecay: 0.9975, brightness: 0.48, pluckSmooth: 0.28, pluckPos: 0.18, pluckGain: 1.18 },
       acoustic:  { baseDecay: 0.9964, brightness: 0.64, pluckSmooth: 0.16, pluckPos: 0.22, pluckGain: 1.05 },
+      ukulele:   { baseDecay: 0.9935, brightness: 0.44, pluckSmooth: 0.48, pluckPos: 0.30, pluckGain: 1.12 },
     };
     const buf = this._createKarplusStrongBuffer(midi, freq, duration, presetMap[tone] || presetMap.clean);
     if (this.bufferCache.size > 180) {
@@ -400,7 +403,7 @@ class GuitarAudioEngine {
       return;
     }
 
-    const dur = duration || (effectiveTone === 'acoustic' ? 3.4 : effectiveTone === 'jazz' ? 3.2 : effectiveTone === 'overdrive' ? 3.0 : 3.2);
+    const dur = duration || (effectiveTone === 'ukulele' ? 2.1 : effectiveTone === 'acoustic' ? 3.4 : effectiveTone === 'jazz' ? 3.2 : effectiveTone === 'overdrive' ? 3.0 : 3.2);
     const src = this.ctx.createBufferSource();
     src.buffer = this._getPluckBuffer(midi, effectiveTone, dur);
 
@@ -461,6 +464,25 @@ class GuitarAudioEngine {
 
       this.reverbWet.gain.setTargetAtTime(0.26, now, 0.05);
       this.chorusWet.gain.setTargetAtTime(0.16, now, 0.05);
+    } else if (effectiveTone === 'ukulele') {
+      // Warm nylon string resonance with bright compact island body
+      const body = this.ctx.createBiquadFilter();
+      body.type = 'peaking';
+      body.frequency.value = 460;
+      body.gain.value = 5.5;
+      body.Q.value = 1.6;
+      const nylon = this.ctx.createBiquadFilter();
+      nylon.type = 'lowpass';
+      nylon.frequency.value = 2600;
+      nylon.Q.value = 0.8;
+      outGain.gain.value = 1.05;
+
+      src.connect(body);
+      body.connect(nylon);
+      nylon.connect(outGain);
+
+      this.reverbWet.gain.setTargetAtTime(0.22, now, 0.05);
+      this.chorusWet.gain.setTargetAtTime(0.10, now, 0.05);
     } else {
       // Clean electric with shimmering pickup warmth + subtle chorus & spring-like reverb
       const pickup = this.ctx.createBiquadFilter();

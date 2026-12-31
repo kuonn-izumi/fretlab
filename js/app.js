@@ -5,6 +5,9 @@ import { renderFretboard } from './fretboard.js';
 import { createLearnModule } from './learn.js';
 import { createQuizModule } from './quiz.js';
 import { createChordsModule } from './chords.js';
+import { createPlayAlongModule } from './playalong.js';
+import { createBassModule } from './bass.js';
+import { createUkuleleModule } from './ukulele.js';
 import { createPianoModule } from './piano.js';
 import { createStaffModule } from './staff.js';
 import { createEarModule } from './ear.js';
@@ -35,7 +38,8 @@ function savePrefs(patch) {
 const savedPrefs = loadPrefs();
 
 const state = {
-  tab: 'learn',
+  tab: 'guitar',
+  guitarSub: 'learn',
   lang: savedPrefs.lang || 'zh-CN',
   notation: 'note',     // 'note' (固定调音名) | 'jianpu' (首调简谱)
   keyPc: 0,             // C major default for Jianpu
@@ -63,6 +67,9 @@ const getSettings = () => ({
 let learnMod = null;
 let quizMod = null;
 let chordsMod = null;
+let playAlongMod = null;
+let bassMod = null;
+let ukuleleMod = null;
 let pianoMod = null;
 let staffMod = null;
 let earMod = null;
@@ -226,10 +233,47 @@ function renderStats() {
   });
 }
 
+function switchGuitarSub(sub) {
+  state.guitarSub = sub;
+  document.querySelectorAll('.subnav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.gsub === sub);
+  });
+  document.querySelectorAll('.sub-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === `view-${sub}`);
+  });
+  if (sub === 'learn' && learnMod) learnMod.refresh();
+  if (sub === 'quiz' && quizMod) quizMod.refresh();
+  if (sub === 'chords' && chordsMod) chordsMod.refresh();
+  if (sub === 'explore') renderExplore();
+  if (sub === 'stats') renderStats();
+}
+
+function updateHeaderContextVisibility() {
+  const isFretted = state.tab === 'guitar' || state.tab === 'bass';
+  const isTools = state.tab === 'tools';
+  const isEar = state.tab === 'ear';
+
+  const fretSel = document.getElementById('fret-count-select');
+  if (fretSel) fretSel.classList.toggle('hidden', !isFretted);
+
+  const notWrap = document.querySelector('.seg-control');
+  if (notWrap) notWrap.classList.toggle('hidden', isTools || isEar);
+
+  const keyWrap = document.getElementById('jianpu-key-wrap');
+  if (keyWrap) keyWrap.classList.toggle('hidden', isTools || isEar || state.notation !== 'jianpu');
+
+  const accBtn = document.getElementById('btn-accidental');
+  if (accBtn) accBtn.classList.toggle('hidden', isTools);
+}
+
 function switchTab(tab) {
   state.tab = tab;
   // Auto-switch to the user's saved default tone for this instrument group
-  const targetTone = PIANO_TABS.has(tab) ? state.defaultPianoTone : state.defaultGuitarTone;
+  const targetTone = tab === 'bass'
+    ? 'sf_electric_bass_finger'
+    : tab === 'ukulele'
+      ? 'ukulele'
+      : (PIANO_TABS.has(tab) ? state.defaultPianoTone : state.defaultGuitarTone);
   if (guitarAudio.tone !== targetTone) {
     guitarAudio.setTone(targetTone);
     const toneSelect = document.getElementById('tone-select');
@@ -241,26 +285,26 @@ function switchTab(tab) {
   document.querySelectorAll('.view-panel').forEach(panel => {
     panel.classList.toggle('active', panel.id === `view-${tab}`);
   });
-  if (tab === 'learn' && learnMod) learnMod.refresh();
-  if (tab === 'quiz' && quizMod) quizMod.refresh();
-  if (tab === 'chords' && chordsMod) chordsMod.refresh();
+  updateHeaderContextVisibility();
+  if (tab === 'guitar') switchGuitarSub(state.guitarSub);
+  if (tab === 'bass' && bassMod) bassMod.refresh();
+  if (tab === 'ukulele' && ukuleleMod) ukuleleMod.refresh();
   if (tab === 'piano' && pianoMod) pianoMod.refresh();
   if (tab === 'staff' && staffMod) staffMod.refresh();
   if (tab === 'ear' && earMod) earMod.refresh();
+  if (tab === 'playalong' && playAlongMod) playAlongMod.refresh();
   if (tab === 'tools' && toolsMod) toolsMod.refresh();
-  if (tab === 'explore') renderExplore();
-  if (tab === 'stats') renderStats();
 }
 
 function refreshActiveView() {
-  if (state.tab === 'learn' && learnMod) learnMod.refresh();
-  if (state.tab === 'quiz' && quizMod) quizMod.refresh();
-  if (state.tab === 'chords' && chordsMod) chordsMod.refresh();
+  if (state.tab === 'guitar') switchGuitarSub(state.guitarSub);
+  if (state.tab === 'bass' && bassMod) bassMod.refresh();
+  if (state.tab === 'ukulele' && ukuleleMod) ukuleleMod.refresh();
   if (state.tab === 'piano' && pianoMod) pianoMod.refresh();
   if (state.tab === 'staff' && staffMod) staffMod.refresh();
   if (state.tab === 'ear' && earMod) earMod.refresh();
-  if (state.tab === 'explore') renderExplore();
-  if (state.tab === 'stats') renderStats();
+  if (state.tab === 'playalong' && playAlongMod) playAlongMod.refresh();
+  if (state.tab === 'tools' && toolsMod) toolsMod.refresh();
 }
 
 function applyI18n() {
@@ -270,6 +314,9 @@ function applyI18n() {
   if (sub) sub.textContent = t('subtitle');
   document.querySelectorAll('.nav-tab').forEach(btn => {
     btn.textContent = t('tab_' + btn.dataset.tab);
+  });
+  document.querySelectorAll('.subnav-btn').forEach(btn => {
+    btn.textContent = t('tab_' + btn.dataset.gsub);
   });
   const noteBtn = document.querySelector('[data-notation="note"]');
   const jianpuBtn = document.querySelector('[data-notation="jianpu"]');
@@ -291,6 +338,7 @@ function applyI18n() {
   }
   const footerSpan = document.querySelector('.footer span');
   if (footerSpan) footerSpan.textContent = t('footer');
+  updateHeaderContextVisibility();
 }
 
 function initHeaderControls() {
@@ -390,6 +438,9 @@ function initHeaderControls() {
   document.querySelectorAll('.nav-tab').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+  document.querySelectorAll('.subnav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchGuitarSub(btn.dataset.gsub));
+  });
 }
 
 function showToast(msg) {
@@ -414,6 +465,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.tab === 'stats') renderStats();
   });
   chordsMod = createChordsModule(document.getElementById('view-chords'), getSettings);
+  playAlongMod = createPlayAlongModule(document.getElementById('view-playalong'), getSettings);
+  bassMod = createBassModule(document.getElementById('view-bass'), getSettings);
+  ukuleleMod = createUkuleleModule(document.getElementById('view-ukulele'), getSettings);
   pianoMod = createPianoModule(document.getElementById('view-piano'), getSettings);
   staffMod = createStaffModule(document.getElementById('view-staff'), getSettings);
   earMod = createEarModule(document.getElementById('view-ear'), getSettings);
