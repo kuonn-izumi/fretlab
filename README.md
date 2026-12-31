@@ -66,3 +66,12 @@ python -m http.server 8080
     ├── tuner.js          # 麦克风实时调音器
     └── stats.js          # 本地离线统计持久化
 ```
+
+---
+
+## 声明与致谢
+
+- 本项目仅供个人音乐学习与交流使用，非商业用途。
+- 内置真琴采样音色来自开源项目 [FluidR3_GM](https://github.com/gleitz/midi-js-soundfonts)（经由 [soundfont-player](https://github.com/danigb/soundfont-player) 动态加载并本地缓存）。
+- 「跟谱练习」收录的基础旋律（《小星星》《欢乐颂》《两只老虎》等）为公有领域作品；文中提及的流行曲目风格仅作入门律动与指法参考，不包含完整受版权保护的曲谱或音频。
+- 麦克风调音器与练习统计均在浏览器**本地离线处理**，不会上传任何音频或个人数据。

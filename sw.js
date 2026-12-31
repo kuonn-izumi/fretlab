@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fretlab-v16';
+const CACHE_NAME = 'fretlab-v17';
 const SF_CACHE_NAME = 'fretlab-soundfonts-v1';
 const ASSETS = [
   './',
